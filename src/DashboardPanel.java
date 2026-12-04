@@ -99,7 +99,8 @@ public class DashboardPanel extends JPanel {
         expenseValue.setText(AppStyle.currency(expenses));
         remainingValue.setText(budgetLimit <= 0 ? "Not set" : AppStyle.currency(remaining));
         balanceValue.setText(AppStyle.currency(income - expenses));
-        remainingValue.setForeground(budgetLimit <= 0 ? AppStyle.MUTED : remaining < 0 ? AppStyle.RED : AppStyle.GREEN);
+        remainingValue.setForeground(budgetLimit <= 0 ? AppStyle.MUTED
+                : user.getBudget(month).isLimitReached(expenses) ? AppStyle.RED : AppStyle.GREEN);
         balanceValue.setForeground(income - expenses < 0 ? AppStyle.RED : AppStyle.GREEN);
 
         recent.sort(Comparator.comparing(Transaction::getDate).reversed());

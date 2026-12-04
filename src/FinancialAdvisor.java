@@ -26,6 +26,7 @@ public class FinancialAdvisor extends User {
     }
 
     public boolean giveRecommendation(User client, String message) {
+        if (!hasAccessTo(client)) return false; // the user has not authorized this advisor
         return new Recommendation(this, client, message).send();
     }
 }

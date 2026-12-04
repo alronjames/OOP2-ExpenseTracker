@@ -106,12 +106,12 @@ public class AdvisorPanel extends JPanel {
     private void loadClients() {
         clientBox.removeAllItems();
         for (User user : DataStore.users) {
-            if (user.getClass() == User.class) clientBox.addItem(user);
+            if (user.getClass() == User.class && advisor.hasAccessTo(user)) clientBox.addItem(user);
         }
         updateAvailability();
         if (clientBox.getSelectedItem() == null) {
-            clientName.setText("No clients are available yet.");
-            clientError.setText("Create a personal account before reviewing clients.");
+            clientName.setText("No clients have authorized you yet.");
+            clientError.setText("A user must authorize you in their Advisor Access page.");
             clearReview();
         }
     }
@@ -135,6 +135,10 @@ public class AdvisorPanel extends JPanel {
     private void review() {
         User client = (User) clientBox.getSelectedItem();
         if (client == null) return;
+        if (!advisor.hasAccessTo(client)) {
+            clientError.setText("This user has not authorized you.");
+            return;
+        }
         YearMonth month = YearMonth.now();
         double income = 0;
         double expenses = 0;
@@ -150,10 +154,11 @@ public class AdvisorPanel extends JPanel {
         }
         double budgetLimit = client.getBudget(month).getLimitAmount();
         double remaining = budgetLimit - expenses;
+        boolean limitReached = client.getBudget(month).isLimitReached(expenses);
         incomeValue.setText(AppStyle.currency(income));
         expenseValue.setText(AppStyle.currency(expenses));
         remainingValue.setText(budgetLimit <= 0 ? "Not set" : AppStyle.currency(remaining));
-        remainingValue.setForeground(budgetLimit > 0 && remaining < 0 ? AppStyle.RED : AppStyle.GREEN);
+        remainingValue.setForeground(limitReached ? AppStyle.RED : AppStyle.GREEN);
         clientName.setText(client.getName() + " · Spending review for " + month);
         categoryModel.setRowCount(0);
         for (Map.Entry<String, Double> entry : byCategory.entrySet()) {
@@ -175,6 +180,10 @@ public class AdvisorPanel extends JPanel {
             return;
         }
         messageError.setText(" ");
+        if (!advisor.hasAccessTo(client)) {
+            clientError.setText("This user has not authorized you.");
+            return;
+        }
         if (!advisor.giveRecommendation(client, message)) {
             messageError.setText("Could not save this recommendation. Please try again.");
             return;

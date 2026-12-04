@@ -24,4 +24,9 @@ public class Budget {
     }
     public double getLimitAmount() { return limitAmount; }
     public double getRemainingBalance(double totalExpenses) { return limitAmount - totalExpenses; }
+
+    // True when a budget is set and the month's expenses have reached or passed it (Use Case 6 warning)
+    public boolean isLimitReached(double totalExpenses) {
+        return limitAmount > 0 && totalExpenses >= limitAmount - 0.005;
+    }
 }

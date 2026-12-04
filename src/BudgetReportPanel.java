@@ -126,10 +126,14 @@ public class BudgetReportPanel extends JPanel {
         double limit = user.getBudget(month).getLimitAmount();
         double spent = report.getTotalExpenses();
         double remaining = report.getRemainingBalance();
+        boolean reached = report.isLimitReached();
         budgetValue.setText(AppStyle.currency(limit));
         spentValue.setText(AppStyle.currency(spent));
         remainingValue.setText(AppStyle.currency(remaining));
-        remainingValue.setForeground(remaining < 0 ? AppStyle.RED : AppStyle.GREEN);
+        remainingValue.setForeground(reached || remaining < 0 ? AppStyle.RED : AppStyle.GREEN);
+        Color normalText = UIManager.getColor("Label.foreground") != null
+                ? UIManager.getColor("Label.foreground") : AppStyle.NAVY;
+        progressLabel.setForeground(reached ? AppStyle.RED : normalText);
         if (limit <= 0) {
             animateProgress(0);
             progress.setForeground(AppStyle.TEAL);
@@ -140,8 +144,9 @@ public class BudgetReportPanel extends JPanel {
             long percent = usedPercent >= Long.MAX_VALUE ? Long.MAX_VALUE : Math.round(usedPercent);
             animateProgress((int) Math.max(0, Math.min(100, percent)));
             progress.setString(percent + "% used");
-            progress.setForeground(remaining < 0 ? AppStyle.RED : AppStyle.TEAL);
-            progressLabel.setText(remaining < 0 ? "Budget exceeded by " + AppStyle.currency(-remaining) :
+            progress.setForeground(reached ? AppStyle.RED : AppStyle.TEAL);
+            progressLabel.setText(remaining < -0.005 ? "Warning: budget exceeded by " + AppStyle.currency(-remaining) :
+                    reached ? "Warning: you have reached your budget limit for this month." :
                     AppStyle.currency(remaining) + " remaining this month");
         }
         Map<String, Double> byCategory = new LinkedHashMap<>();

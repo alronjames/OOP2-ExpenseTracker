@@ -9,6 +9,7 @@ public class  Report {
     private double totalExpenses;
     private double remainingBalance;
     private double budgetLimit;
+    private boolean limitReached;
     private final Map<String, Double> byCategory = new LinkedHashMap<>();
 
     public Report() { this.reportId = counter++; }
@@ -26,6 +27,7 @@ public class  Report {
         Budget b = user.getBudget(ym);
         budgetLimit = b.getLimitAmount();
         remainingBalance = b.getRemainingBalance(totalExpenses);
+        limitReached = b.isLimitReached(totalExpenses);
     }
 
     public String viewSummary() {
@@ -34,7 +36,8 @@ public class  Report {
         sb.append(String.format("Budget limit:      %.2f%n", budgetLimit));
         sb.append(String.format("Total expenses:    %.2f%n", totalExpenses));
         sb.append(String.format("Remaining balance: %.2f%n", remainingBalance));
-        if (remainingBalance < 0) sb.append("\nWARNING: over budget!\n");
+        if (limitReached) sb.append(remainingBalance < -0.005
+                ? "\nWARNING: over budget!\n" : "\nWARNING: budget limit reached!\n");
         sb.append("\nExpenses by category:\n");
         if (byCategory.isEmpty()) sb.append("  (none)\n");
         for (Map.Entry<String, Double> e : byCategory.entrySet()) {
@@ -43,6 +46,7 @@ public class  Report {
         return sb.toString();
     }
 
+    public boolean isLimitReached() { return limitReached; }
     public int getReportId() { return reportId; }
     public String getMonth() { return month; }
     public double getTotalExpenses() { return totalExpenses; }

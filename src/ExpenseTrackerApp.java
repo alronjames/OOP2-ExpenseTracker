@@ -69,6 +69,7 @@ public class ExpenseTrackerApp extends JFrame {
             addPage(navigation, "Overview", "overview", dashboard);
             addPage(navigation, "Transactions", "transactions", new TransactionPanel(user));
             addPage(navigation, "Budgets & Reports", "budget", new BudgetReportPanel(user));
+            addPage(navigation, "Advisor Access", "access", new AdvisorAccessPanel(user));
             addPage(navigation, "Recommendations", "recommendations", new RecommendationPanel(user));
         }
 

@@ -60,12 +60,14 @@ public class User {
 
     // The user decides which Financial Advisor may view their spending summaries (read-only)
     public void authorizeAdvisor(FinancialAdvisor advisor) {
+        FinancialAdvisor previous = this.authorizedAdvisor;
         this.authorizedAdvisor = advisor;
-        Database.updateAuthorizedAdvisor(this);
+        if (!Database.updateAuthorizedAdvisor(this)) this.authorizedAdvisor = previous; // save failed: keep old state
     }
     public void revokeAdvisor() {
+        FinancialAdvisor previous = this.authorizedAdvisor;
         this.authorizedAdvisor = null;
-        Database.updateAuthorizedAdvisor(this);
+        if (!Database.updateAuthorizedAdvisor(this)) this.authorizedAdvisor = previous;
     }
     public FinancialAdvisor getAuthorizedAdvisor() { return authorizedAdvisor; }
 
